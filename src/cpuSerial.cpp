@@ -57,14 +57,3 @@ bool compareMatrices(const std::vector<int>& reference, const std::vector<int>& 
 
     return true;
 }
-
-int main() {
-    std::string seq1 = "ACACACTA";
-    std::string seq2 = "AGCACACA";
-
-    auto result = smithWatermanSerial(seq1, seq2);
-
-    std::cout << "Maximum score: " << result.maxScore << '\n';
-
-    return 0;
-}
