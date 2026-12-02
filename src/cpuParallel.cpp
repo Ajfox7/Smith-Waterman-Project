@@ -4,6 +4,8 @@
 #include <string>
 #include <vector>
 
+#include <chrono>
+
 #include "cpuSerial.cpp"
 #include <omp.h>
 
@@ -53,16 +55,31 @@ SWResult smithWatermanOpenMP(const std::string& seq1, const std::string& seq2, i
     return {std::move(H), rows, cols, globalMax};
 }
 
-int main() {
-    std::string seq1 = "ACACACTA";
-    std::string seq2 = "AGCACACA";
 
+int main() {
+    std::string seq1 = "ACAACACACTATGTAACACACTATGTAACACACTATGTAACACACTATGTAACACACCACTATGTATATGTAACACACTATGTACAATAGCACACAGTATACACACTATGTACAGTATACACACTATGTGTACACACAGTATACACACTATGTACAGAGCACCAGTATAGCACAAGCAACAGTATAGCACAAGCACACAGTATAGCACACAGTATACACCTATGTAACACACTATGTAACACACTCACAAGCACACAGTATAGCACACAGTATACACACTATGTACAGTATACACACTATGTATGTAACCAGTATAGCACAAGCAACACTATGTAACACACTATGTAACACACTATGTA";
+    std::string seq2 = "AGCACACAGTATAGCACAAGCACACAGTATAGCACTATCACAAGCACACAGTATAGCACACAGTATACACACTATGTACAGTATACACACTATGTGTACACACAGTATACACACTATGTACATAGCACACAGTATACACACTATGTACAGTATACACACTATGTGTACACACAGTATACACACTATGTACAGAGCACCAGTATAGCACAAGCAACAGTATAGCACAAGCACACAGTATAGCACACAGTATACACAGAGCACCAGTATAGCACAAGCAACAGTATAGCACAAGCACACAGTATAGCACACAGTATACACACTATGTACAGTATACACACTATGTATATACACACTATGTA";
+
+    //timer start
+    auto start = std::chrono::steady_clock::now();
+    
     auto result1 = smithWatermanSerial(seq1, seq2);
+    //timer end
+    auto end = std::chrono::steady_clock::now();
+    double time1 = std::chrono::duration<double, std::milli>(end - start).count();
+
+    start = std::chrono::steady_clock::now();
     auto result2 = smithWatermanOpenMP(seq1, seq2);
+    end = std::chrono::steady_clock::now();
+
+    double time2 = std::chrono::duration<double, std::milli>(end - start).count();
 
     bool valid = compareMatrices(result1.matrix, result2.matrix);
 
-    std::cout << "Maximum score: " << result1.maxScore << " Valid: " << valid << '\n';
+    std::cout << "parallel Maximum score: " << result1.maxScore << " Valid: " << valid << '\n';
+        std::cout << "time elapsed: " << time1 << '\n';
 
+    std::cout << "serial Maximum score: " << result2.maxScore << " Valid: " << valid << '\n';
+        std::cout << "time elapsed: " << time2 << '\n';
     return 0;
 }
