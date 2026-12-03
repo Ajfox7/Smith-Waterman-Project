@@ -6,6 +6,7 @@
 #include <string>
 #include <utility>
 #include <vector>
+#include <chrono>
 
 #include <cuda_runtime.h>
 
@@ -119,6 +120,8 @@ SWResult smithWatermanCuda(
     constexpr int threadsPerBlock = 256;
     const int lastDiagonal = (rows - 1) + (cols - 1);
 
+    auto kernelStart = std::chrono::steady_clock::now();
+
     for (int diagonal = 2; diagonal <= lastDiagonal; ++diagonal) {
         const int firstRow = std::max(1, diagonal - (cols - 1));
         const int lastRow = std::min(rows - 1, diagonal - 1);
@@ -139,6 +142,10 @@ SWResult smithWatermanCuda(
             gapPenalty);
         checkCuda(cudaGetLastError(), "launch diagonal kernel");
     }
+
+    auto kernelStop = std::chrono::steady_clock::now();
+    double totalKernelTime = std::chrono::duration<double, std::milli>(kernelStop - kernelStart).count();
+    std::cout << "time elapsed: " << totalKernelTime << " ms" << '\n';
 
     checkCuda(
         cudaMemcpy(matrix.data(), deviceMatrix.get(), matrixSize * sizeof(int), cudaMemcpyDeviceToHost),
