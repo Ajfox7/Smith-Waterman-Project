@@ -28,7 +28,20 @@
 
 
 //file read function to put in vector
+  std::vector<float> readFileToVector(const std::string& filename) {
+    std::ifstream file(filename);
+    if (!file.is_open()){
+        std::cerr <<"oh no"<< filename << std::endl;
+        exit(1)
+    }
 
+    std::vector<float> data;
+    float value;
+    while(file >> value) {
+        data.push_back(value);
+    }
+    return data;
+  }
 
 
   int main(int argc, char *argv[]) {
