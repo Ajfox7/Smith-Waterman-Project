@@ -193,11 +193,26 @@ for (int diagonal = 1; diagonal <= 2 * length - 1; diagonal++) {
     CUDA_CHECK(cudaGetLastError());
 }
 
-CUDA_CHECK(cudaDeviceSynchronize());
+    CUDA_CHECK(cudaDeviceSynchronize());
 
-    //thing for threads idk
-    CUDA_CHECK(cudaGetLastError());
+    //timer stop
+    auto end = std::chrono::high_resolution_clock::now();
+
+    std::chrono::duration<double, std::milli> elapsed = end - start;
+
+    std::cout << "CUDA execution time: "
+          << elapsed.count() << " ms" << std::endl;
+
     
+    std::vector<int> h_matrix((length + 1) * (length + 1));
+
+    //get the matrix off the gpu onto the host
+    CUDA_CHECK(cudaMemcpy(
+        h_matrix.data(),
+        d_matrix,
+        matrixBytes,
+        cudaMemcpyDeviceToHost
+    ));
 
     //sadly have to free the memory );
     CUDA_CHECK(cudaFree(d_data1));
