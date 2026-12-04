@@ -47,8 +47,13 @@
   int main(int argc, char *argv[]) {
 
     //get the files could be made more convenient later
-    std::ifstream file1("input_files/100a.txt");
-    std ::ifstream file2("input_files/100b.txt");
+    std::vector<float> h_data1 = readFileToVector("input_files/100a.txt");
+    std::vector<float> h_data2 = readFileToVector("input_files/100b.txt");
+
+    size_t bytes1 = h_data1.size() * sizeof(float);
+    size_t bytes2 = h_data2.size() * sizeof(float);
+
+
 
     //checks to see if the files opened successfully
     if (!file1.is_open() || !file2.is_open()){
