@@ -93,4 +93,10 @@
 
 
     //launch kernel?? timer should start
+    auto start = std::chrono::high_resolution_clock::now();
+    //launching the kernel
+    smithWatersonKernel<<<blocksPerGrid, threadsPerBlock>>>(d_data1,d_data2,)
+
+    rocessImageKernel<<<blocksPerGrid, threadsPerBlock>>>(d_input, d_output,
+                                                         width, height);
   }
