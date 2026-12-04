@@ -7,20 +7,20 @@
 #include <cuda_runtime.h>
 
 //cuda error check
-#define CUDA_CHECK(call)                                                       
-  do {                                                                         
-    cudaError_t err = call;                                                    
-    if (err != cudaSuccess) {                                                  
-      std::cerr << "CUDA Error: " << cudaGetErrorString(err) << " at "         
-                << __FILE__ << ":" << __LINE__ << std::endl;                   
-      std::exit(EXIT_FAILURE);                                                 
-    }                                                                          
+#define CUDA_CHECK(call)                                                       \
+  do {                                                                         \
+    cudaError_t err = call;                                                    \
+    if (err != cudaSuccess) {                                                  \
+      std::cerr << "CUDA Error: " << cudaGetErrorString(err) << " at "         \
+                << __FILE__ << ":" << __LINE__ << std::endl;                   \
+      std::exit(EXIT_FAILURE);                                                 \
+    }                                                                          \
   } while (0)
 
 
   //the big one
-  __global__ void smithWatersonKernel(){
-
+  __global__ void smithWatersonKernel(const float *d_data1, const float *d_data2,){
+    //take both of these arrays
 
 
   }
@@ -32,7 +32,7 @@
     std::ifstream file(filename);
     if (!file.is_open()){
         std::cerr <<"oh no"<< filename << std::endl;
-        exit(1)
+        exit(1);
     }
 
     std::vector<float> data;
@@ -47,24 +47,17 @@
   int main(int argc, char *argv[]) {
 
     //get the files could be made more convenient later
-                std::cout << "starting read file to vector"std::endl;
+                std::cout << "starting read file to vector"<<std::endl;
 
     std::vector<float> h_data1 = readFileToVector("input_files/100a.txt");
-                std::cout << "done with file A"std::endl;
+                std::cout << "done with file A"<<std::endl;
     std::vector<float> h_data2 = readFileToVector("input_files/100b.txt");
-                std::cout << "done with file B"std::endl;
+                std::cout << "done with file B"<<std::endl;
 
     size_t bytes1 = h_data1.size() * sizeof(float);
     size_t bytes2 = h_data2.size() * sizeof(float);
 
-
-
-    //checks to see if the files opened successfully
-    if (!file1.is_open() || !file2.is_open()){
-                std::cerr <<"uh oh"<< std ::endl;
-        return 1;
-    }
-     std::cout << "Made it past error check"std::endl;
+    int length = h_data1.size();
 
     //check for cuda devices
     int deviceCount = 0;
@@ -74,29 +67,39 @@
         return EXIT_FAILURE;
     }
 
-                std::cout << "yup theres a gpu"std::endl;
+                std::cout << "yup theres a gpu"<<std::endl;
 
     //cuda device allocation
-    float *d_data1 = nullptr;
-    float *d_data2 = nullptr;
+    char *d_data1 = nullptr;
+    char *d_data2 = nullptr;
+    float* d_matrix = nullptr;
 
-    CUDA_CHECK(cudaMalloc(&d_data1, bytes1););
-                std::cout << "cudaMalloc for file A done"std::endl;
-    CUDA_CHECK(cudaMalloc(&d_data2, bytes2););
-                std::cout << "cudaMalloc for file B done"std::endl;
+    size_t matrixBytes = ((length+1) * (length+1)) * sizeof(float);
+
+    CUDA_CHECK(cudaMalloc(&d_data1, bytes1));
+                std::cout << "cudaMalloc for file A done"<<std::endl;
+    CUDA_CHECK(cudaMalloc(&d_data2, bytes2));
+                std::cout << "cudaMalloc for file B done"<<std::endl;
+    CUDA_CHECK(cudaMalloc(&d_matrix, matrixBytes));
+                std::cout << "cudaMalloc for matrix done"<<std::endl;
 
     CUDA_CHECK(cudaMemcpy(d_data1, h_data1.data(), bytes1, cudaMemcpyHostToDevice));
-                std::cout << "cudaMemcpy for file A done"std::endl;
+                std::cout << "cudaMemcpy for file A done"<<std::endl;
 
     CUDA_CHECK(cudaMemcpy(d_data2, h_data2.data(), bytes2, cudaMemcpyHostToDevice));
-                std::cout << "cudaMemcpy for file B done"std::endl;
+                std::cout << "cudaMemcpy for file B done"<<std::endl;
 
 
     //launch kernel?? timer should start
     auto start = std::chrono::high_resolution_clock::now();
+    
     //launching the kernel
-    smithWatersonKernel<<<blocksPerGrid, threadsPerBlock>>>(d_data1,d_data2,)
+    smithWatersonKernel<<<blocksPerGrid, threadsPerBlock>>>(
+        d_data1,
+        d_data2,
+        length,
+        d_matrix
+    );
 
-    rocessImageKernel<<<blocksPerGrid, threadsPerBlock>>>(d_input, d_output,
-                                                         width, height);
+    
   }
