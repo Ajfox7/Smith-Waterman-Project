@@ -4,6 +4,7 @@
 #include <string>
 #include <vector>
 #include <fstream>
+#include <cstdlib>
 #include <cuda_runtime.h>
 
 //cuda error check
@@ -19,11 +20,68 @@
 
 
   //the big one
-  __global__ void smithWatersonKernel(const char *d_data1, const char *d_data2, int length, int* d_matrix){
-    //take both of these arrays
+  __global__ void smithWatersonKernel(const char *d_data1, const char *d_data2, int length, int* d_matrix, int diagonal){
+    //hello mr. gpt
 
+    // Identify which thread this is on the current diagonal
+    int thread = blockIdx.x * blockDim.x + threadIdx.x;
 
-  }
+    // Calculate how many cells are on this diagonal
+    int cells;
+
+    if (diagonal <= length) {
+        cells = diagonal;
+    }
+    else {
+        cells = 2 * length - diagonal;
+    }
+
+    if (thread >= cells) {
+        return;
+    }
+
+    // Determine the row and column for this thread
+    int row;
+    int col;
+
+    if (diagonal <= length) {
+        row = thread + 1;
+        col = diagonal - thread;
+    }
+    else {
+        row = diagonal - length + thread + 1;
+        col = length - thread;
+    }
+
+    // Matrix width includes the zero boundary column
+    int width = length + 1;
+
+    // Get neighboring cells
+    int top = d_matrix[(row - 1) * width + col];
+    int left = d_matrix[row * width + (col - 1)];
+    int diagonalValue = d_matrix[(row - 1) * width + (col - 1)];
+
+    // Match or mismatch score
+    int substitution = (d_data1[row - 1] == d_data2[col - 1]) ? 2 : -1;
+
+    // Smith-Waterman recurrence
+    int score = diagonalValue + substitution;
+
+    if (top - 1 > score) {
+        score = top - 1;
+    }
+
+    if (left - 1 > score) {
+        score = left - 1;
+    }
+
+    if (score < 0) {
+        score = 0;
+    }
+
+    // Write the calculated score
+    d_matrix[row * width + col] = score;
+}
 //end of the big one
 
 
@@ -36,7 +94,7 @@
     }
 
     std::vector<char> data;
-    float value;
+    char value;
     while(file >> value) {
         data.push_back(value);
     }
@@ -82,7 +140,8 @@
                 std::cout << "cudaMalloc for file B done"<<std::endl;
     CUDA_CHECK(cudaMalloc(&d_matrix, matrixBytes));
                 std::cout << "cudaMalloc for matrix done"<<std::endl;
-
+    CUDA_CHECK(cudaMemset(d_matrix, 0, matrixBytes));
+                std::cout << "set all cells = to 0"<<std::endl;
     CUDA_CHECK(cudaMemcpy(d_data1, h_data1.data(), bytes1, cudaMemcpyHostToDevice));
                 std::cout << "cudaMemcpy for file A done"<<std::endl;
 
@@ -93,13 +152,55 @@
     //launch kernel?? timer should start
     auto start = std::chrono::high_resolution_clock::now();
 
-    //launching the kernel
+/*
+    //threads blocks for the kernel launching and what have you
+    dim3 threadsPerBlock(16,16);
+    dim3 blocksPerGrid (((length+16) /16),((length+16) /16));
+
+    //launching the anti diagonal kernel
     smithWatersonKernel<<<blocksPerGrid, threadsPerBlock>>>(
         d_data1,
         d_data2,
         length,
-        d_matrix
+        d_matrix,
+        diagonal
+    );
+*/
+int threadsPerBlock = 256;
+
+// Launch one kernel for each anti-diagonal
+for (int diagonal = 1; diagonal <= 2 * length - 1; diagonal++) {
+
+    int cells;
+
+    if (diagonal <= length) {
+        cells = diagonal;
+    }
+    else {
+        cells = 2 * length - diagonal;
+    }
+
+    int blocksPerGrid = (cells + threadsPerBlock - 1) / threadsPerBlock;
+
+    smithWatersonKernel<<<blocksPerGrid, threadsPerBlock>>>(
+        d_data1,
+        d_data2,
+        length,
+        d_matrix,
+        diagonal
     );
 
+    CUDA_CHECK(cudaGetLastError());
+}
+
+CUDA_CHECK(cudaDeviceSynchronize());
+
+    //thing for threads idk
+    CUDA_CHECK(cudaGetLastError());
     
+
+    //sadly have to free the memory );
+    CUDA_CHECK(cudaFree(d_data1));
+    CUDA_CHECK(cudaFree(d_data2));
+    CUDA_CHECK(cudaFree(d_matrix));
   }
