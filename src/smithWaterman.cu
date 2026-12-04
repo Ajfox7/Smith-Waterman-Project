@@ -7,14 +7,14 @@
 #include <cuda_runtime.h>
 
 //cuda error check
-#define CUDA_CHECK(call)                                                       \
-  do {                                                                         \
-    cudaError_t err = call;                                                    \
-    if (err != cudaSuccess) {                                                  \
-      std::cerr << "CUDA Error: " << cudaGetErrorString(err) << " at "         \
-                << __FILE__ << ":" << __LINE__ << std::endl;                   \
-      std::exit(EXIT_FAILURE);                                                 \
-    }                                                                          \
+#define CUDA_CHECK(call)                                                       
+  do {                                                                         
+    cudaError_t err = call;                                                    
+    if (err != cudaSuccess) {                                                  
+      std::cerr << "CUDA Error: " << cudaGetErrorString(err) << " at "         
+                << __FILE__ << ":" << __LINE__ << std::endl;                   
+      std::exit(EXIT_FAILURE);                                                 
+    }                                                                          
   } while (0)
 
 
@@ -70,4 +70,13 @@
     }
 
     //cuda device allocation
+    float *d_data1 = nullptr;
+    float *d_data2 = nullptr;
+
+    CUDA_CHECK(cudaMalloc(&d_data1, bytes1););
+    CUDA_CHECK(cudaMalloc(&d_data2, bytes2););
+
+    CUDA_CHECK(cudaMemcpy(d_data1, h_data1.data(), bytes1, cudaMemcpyHostToDevice));
+    CUDA_CHECK(cudaMemcpy(d_data2, h_data2.data(), bytes2, cudaMemcpyHostToDevice));
+
   }
