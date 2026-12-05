@@ -134,6 +134,8 @@
 
     size_t matrixBytes = ((length+1) * (length+1)) * sizeof(int);
 
+    auto memCpyStart1 = std::chrono::high_resolution_clock::now();
+
     CUDA_CHECK(cudaMalloc(&d_data1, bytes1));
                 std::cout << "cudaMalloc for file A done"<<std::endl;
     CUDA_CHECK(cudaMalloc(&d_data2, bytes2));
@@ -148,6 +150,7 @@
     CUDA_CHECK(cudaMemcpy(d_data2, h_data2.data(), bytes2, cudaMemcpyHostToDevice));
                 std::cout << "cudaMemcpy for file B done"<<std::endl;
 
+    auto memCpyEnd1 = std::chrono::high_resolution_clock::now();
 
     //launch kernel?? timer should start
     auto start = std::chrono::high_resolution_clock::now();
@@ -200,11 +203,13 @@ for (int diagonal = 1; diagonal <= 2 * length - 1; diagonal++) {
 
     std::chrono::duration<double, std::milli> elapsed = end - start;
 
-    std::cout << "CUDA execution time: "
+    std::cout << "CUDA Kernel execution time: "
           << elapsed.count() << " ms" << std::endl;
 
     
     std::vector<int> h_matrix((length + 1) * (length + 1));
+
+    auto memCpyStart2 = std::chrono::high_resolution_clock::now();
 
     //get the matrix off the gpu onto the host
     CUDA_CHECK(cudaMemcpy(
@@ -213,6 +218,13 @@ for (int diagonal = 1; diagonal <= 2 * length - 1; diagonal++) {
         matrixBytes,
         cudaMemcpyDeviceToHost
     ));
+
+    auto memCpyEnd2 = std::chrono::high_resolution_clock::now();
+
+    std::chrono::duration<double, std::milli> memCpyElapsed1 = memCpyEnd1 - memCpyStart1;
+    std::chrono::duration<double, std::milli> memCpyElapsed2 = memCpyEnd2 - memCpyStart2;
+
+    std::cout << "Total Memory Copy Time: " << memCpyElapsed1.count() + memCpyElapsed2.count() << " ms" << std::endl;
 
     //sadly have to free the memory );
     CUDA_CHECK(cudaFree(d_data1));
