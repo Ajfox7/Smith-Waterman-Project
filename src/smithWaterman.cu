@@ -7,6 +7,8 @@
 #include <cstdlib>
 #include <cuda_runtime.h>
 
+#include "cpuSerial.cpp"
+
 //cuda error check
 #define CUDA_CHECK(call)                                                       \
   do {                                                                         \
@@ -105,12 +107,12 @@
   int main(int argc, char *argv[]) {
 
     //get the files could be made more convenient later
-                std::cout << "starting read file to vector"<<std::endl;
+                // std::cout << "starting read file to vector"<<std::endl;
 
-    std::vector<char> h_data1 = readFileToVector("input_files/100a.txt");
-                std::cout << "done with file A"<<std::endl;
-    std::vector<char> h_data2 = readFileToVector("input_files/100b.txt");
-                std::cout << "done with file B"<<std::endl;
+    std::vector<char> h_data1 = readFileToVector("input_files/10000a.txt");
+                // std::cout << "done with file A"<<std::endl;
+    std::vector<char> h_data2 = readFileToVector("input_files/10000b.txt");
+                // std::cout << "done with file B"<<std::endl;
 
     size_t bytes1 = h_data1.size() * sizeof(char);
     size_t bytes2 = h_data2.size() * sizeof(char);
@@ -125,7 +127,7 @@
         return EXIT_FAILURE;
     }
 
-                std::cout << "yup theres a gpu"<<std::endl;
+                //std::cout << "yup theres a gpu"<<std::endl;
 
     //cuda device allocation
     char *d_data1 = nullptr;
@@ -137,18 +139,18 @@
     auto memCpyStart1 = std::chrono::high_resolution_clock::now();
 
     CUDA_CHECK(cudaMalloc(&d_data1, bytes1));
-                std::cout << "cudaMalloc for file A done"<<std::endl;
+                // std::cout << "cudaMalloc for file A done"<<std::endl;
     CUDA_CHECK(cudaMalloc(&d_data2, bytes2));
-                std::cout << "cudaMalloc for file B done"<<std::endl;
+                // std::cout << "cudaMalloc for file B done"<<std::endl;
     CUDA_CHECK(cudaMalloc(&d_matrix, matrixBytes));
-                std::cout << "cudaMalloc for matrix done"<<std::endl;
+                // std::cout << "cudaMalloc for matrix done"<<std::endl;
     CUDA_CHECK(cudaMemset(d_matrix, 0, matrixBytes));
-                std::cout << "set all cells = to 0"<<std::endl;
+                // std::cout << "set all cells = to 0"<<std::endl;
     CUDA_CHECK(cudaMemcpy(d_data1, h_data1.data(), bytes1, cudaMemcpyHostToDevice));
-                std::cout << "cudaMemcpy for file A done"<<std::endl;
+                // std::cout << "cudaMemcpy for file A done"<<std::endl;
 
     CUDA_CHECK(cudaMemcpy(d_data2, h_data2.data(), bytes2, cudaMemcpyHostToDevice));
-                std::cout << "cudaMemcpy for file B done"<<std::endl;
+                // std::cout << "cudaMemcpy for file B done"<<std::endl;
 
     auto memCpyEnd1 = std::chrono::high_resolution_clock::now();
 
@@ -225,6 +227,34 @@ for (int diagonal = 1; diagonal <= 2 * length - 1; diagonal++) {
     std::chrono::duration<double, std::milli> memCpyElapsed2 = memCpyEnd2 - memCpyStart2;
 
     std::cout << "Total Memory Copy Time: " << memCpyElapsed1.count() + memCpyElapsed2.count() << " ms" << std::endl;
+
+    std::cout << "Total Time: " << std::chrono::duration<double, std::milli>(end - start).count() + memCpyElapsed1.count() + memCpyElapsed2.count() << " ms" << std::endl;
+
+    int rows = length;
+    int columns = length;
+
+    const int width = columns + 1;
+    int maxScore = 0;
+    for (int row = 1; row <= rows; ++row) {
+        for (int column = 1; column <= columns; ++column) {
+            maxScore = std::max(maxScore, h_matrix[row * width + column]);
+        }
+    }
+    std::cout << "Maximum alignment score: " << maxScore << std::endl;
+
+    // Convert h_data to std::string for CPU validation
+    std::string str_data1(h_data1.begin(), h_data1.end());
+    std::string str_data2(h_data2.begin(), h_data2.end());
+
+    // Compare Validation with CPU implementation
+    auto cpu_result = smithWatermanSerial(str_data1, str_data2);
+    bool valid = compareMatrices(cpu_result.matrix, h_matrix);
+
+    if (valid) {
+        std::cout << "Validation successful: GPU and CPU results match." << std::endl;
+    } else {
+        std::cerr << "Validation failed: GPU and CPU results do not match." << std::endl;
+    }
 
     //sadly have to free the memory );
     CUDA_CHECK(cudaFree(d_data1));

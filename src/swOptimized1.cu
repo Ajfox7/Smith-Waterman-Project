@@ -112,8 +112,8 @@ std::vector<char> readFileToVector(const std::string& filename) {
 }
 
 int main() {
-    std::vector<char> h_data1 = readFileToVector("input_files/100a.txt");
-    std::vector<char> h_data2 = readFileToVector("input_files/100b.txt");
+    std::vector<char> h_data1 = readFileToVector("input_files/10000a.txt");
+    std::vector<char> h_data2 = readFileToVector("input_files/10000b.txt");
 
     if (h_data1.size() > INT_MAX || h_data2.size() > INT_MAX) {
         std::cerr << "Input sequences are too long." << std::endl;
@@ -195,6 +195,8 @@ int main() {
     std::chrono::duration<double, std::milli> memCpyElapsed1 = memCpyEnd1 - memCpyStart1;
     std::chrono::duration<double, std::milli> memCpyElapsed2 = memCpyEnd2 - memCpyStart2;
     std::cout << "Total Memory Copy Time: " << memCpyElapsed1.count() + memCpyElapsed2.count() << " ms" << std::endl;
+
+    std::cout << "Total Time: " << std::chrono::duration<double, std::milli>(end - start).count() + memCpyElapsed1.count() + memCpyElapsed2.count() << " ms" << std::endl;
 
     const int width = columns + 1;
     int maxScore = 0;
