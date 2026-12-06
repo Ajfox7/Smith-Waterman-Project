@@ -1,0 +1,48 @@
+Sanitizer
+basic CUDA version:
+akka:~/cs4442/Smith-Waterman-Project/src% compute-sanitizer ../Build/basicSW 
+========= COMPUTE-SANITIZER
+starting read file to vector
+done with file A
+done with file B
+yup theres a gpu
+cudaMalloc for file A done
+cudaMalloc for file B done
+cudaMalloc for matrix done
+set all cells = to 0
+cudaMemcpy for file A done
+cudaMemcpy for file B done
+CUDA Kernel execution time: 29.3169 ms
+Total Memory Copy Time: 174.713 ms
+========= ERROR SUMMARY: 0 errors
+akka:~/cs4442/Smith-Waterman-Project/src% compute-sanitizer --tool racecheck ../Build/basicSW 
+========= COMPUTE-SANITIZER
+starting read file to vector
+done with file A
+done with file B
+yup theres a gpu
+cudaMalloc for file A done
+cudaMalloc for file B done
+cudaMalloc for matrix done
+set all cells = to 0
+cudaMemcpy for file A done
+cudaMemcpy for file B done
+CUDA Kernel execution time: 1056.34 ms
+Total Memory Copy Time: 589.161 ms
+========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+Optimized v1:
+akka:~/cs4442/Smith-Waterman-Project/src% compute-sanitizer ../Build/opt1 
+========= COMPUTE-SANITIZER
+CUDA kernel execution time: 18.642 ms
+Total Memory Copy Time: 174.597 ms
+Maximum alignment score: 87
+Validation successful: GPU and CPU results match.
+========= ERROR SUMMARY: 0 errors
+akka:~/cs4442/Smith-Waterman-Project/src% compute-sanitizer --tool racecheck ../Build/opt1
+========= COMPUTE-SANITIZER
+CUDA kernel execution time: 71.7465 ms
+Total Memory Copy Time: 587.243 ms
+Maximum alignment score: 87
+Validation successful: GPU and CPU results match.
+========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+Optimized v2:
