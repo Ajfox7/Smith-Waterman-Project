@@ -1,4 +1,5 @@
 Sanitizer
+
 basic CUDA version:
 akka:~/cs4442/Smith-Waterman-Project/src% compute-sanitizer ../Build/basicSW 
 ========= COMPUTE-SANITIZER
@@ -30,6 +31,7 @@ cudaMemcpy for file B done
 CUDA Kernel execution time: 1056.34 ms
 Total Memory Copy Time: 589.161 ms
 ========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+
 Optimized v1:
 akka:~/cs4442/Smith-Waterman-Project/src% compute-sanitizer ../Build/opt1 
 ========= COMPUTE-SANITIZER
@@ -45,4 +47,5 @@ Total Memory Copy Time: 587.243 ms
 Maximum alignment score: 87
 Validation successful: GPU and CPU results match.
 ========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+
 Optimized v2:
