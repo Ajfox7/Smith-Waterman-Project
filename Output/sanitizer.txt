@@ -49,3 +49,19 @@ Validation successful: GPU and CPU results match.
 ========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
 
 Optimized v2:
+akka:~/cs4442/Smith-Waterman-Project/src% compute-sanitizer ../Build/opt2 
+========= COMPUTE-SANITIZER
+CUDA kernel execution time: 654.914 ms
+Total Memory Copy Time: 15.9967 ms
+Total Time: 670.911 ms
+Maximum alignment score: 7508
+Validation successful: GPU and CPU results match.
+========= ERROR SUMMARY: 0 errors
+akka:~/cs4442/Smith-Waterman-Project/src% compute-sanitizer --tool racecheck ../Build/opt2
+========= COMPUTE-SANITIZER
+CUDA kernel execution time: 35647.5 ms
+Total Memory Copy Time: 16.1028 ms
+Total Time: 35663.6 ms
+Maximum alignment score: 7508
+Validation successful: GPU and CPU results match.
+========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
