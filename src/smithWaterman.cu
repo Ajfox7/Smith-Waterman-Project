@@ -109,9 +109,9 @@
     //get the files could be made more convenient later
                 // std::cout << "starting read file to vector"<<std::endl;
 
-    std::vector<char> h_data1 = readFileToVector("input_files/10000a.txt");
+    std::vector<char> h_data1 = readFileToVector("input_files/30000a.txt");
                 // std::cout << "done with file A"<<std::endl;
-    std::vector<char> h_data2 = readFileToVector("input_files/10000b.txt");
+    std::vector<char> h_data2 = readFileToVector("input_files/30000b.txt");
                 // std::cout << "done with file B"<<std::endl;
 
     size_t bytes1 = h_data1.size() * sizeof(char);
@@ -136,8 +136,6 @@
 
     //size_t matrixBytes = ((length+1) * (length+1)) * sizeof(int);
     size_t matrixBytes = (size_t)(length + 1) * (length + 1) * sizeof(int);
-    
-    auto memCpyStart1 = std::chrono::high_resolution_clock::now();
 
     CUDA_CHECK(cudaMalloc(&d_data1, bytes1));
                 // std::cout << "cudaMalloc for file A done"<<std::endl;
@@ -147,6 +145,9 @@
                 // std::cout << "cudaMalloc for matrix done"<<std::endl;
     CUDA_CHECK(cudaMemset(d_matrix, 0, matrixBytes));
                 // std::cout << "set all cells = to 0"<<std::endl;
+
+    auto memCpyStart1 = std::chrono::high_resolution_clock::now();
+
     CUDA_CHECK(cudaMemcpy(d_data1, h_data1.data(), bytes1, cudaMemcpyHostToDevice));
                 // std::cout << "cudaMemcpy for file A done"<<std::endl;
 

@@ -115,8 +115,8 @@ std::vector<char> readFileToVector(const std::string& filename) {
 int main() {
     cudaFree(0); // Initialize CUDA context
 
-    std::vector<char> temp_data1 = readFileToVector("input_files/10000a.txt");
-    std::vector<char> temp_data2 = readFileToVector("input_files/10000b.txt");
+    std::vector<char> temp_data1 = readFileToVector("input_files/30000a.txt");
+    std::vector<char> temp_data2 = readFileToVector("input_files/30000b.txt");
 
     if (temp_data1.size() > INT_MAX || temp_data2.size() > INT_MAX) {
         std::cerr << "Input sequences are too long." << std::endl;

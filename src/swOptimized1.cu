@@ -112,8 +112,8 @@ std::vector<char> readFileToVector(const std::string& filename) {
 }
 
 int main() {
-    std::vector<char> h_data1 = readFileToVector("input_files/10000a.txt");
-    std::vector<char> h_data2 = readFileToVector("input_files/10000b.txt");
+    std::vector<char> h_data1 = readFileToVector("input_files/30000a.txt");
+    std::vector<char> h_data2 = readFileToVector("input_files/30000b.txt");
 
     if (h_data1.size() > INT_MAX || h_data2.size() > INT_MAX) {
         std::cerr << "Input sequences are too long." << std::endl;
@@ -138,11 +138,12 @@ int main() {
     char *d_data2 = nullptr;
     int *d_matrix = nullptr;
 
-    const auto memCpyStart1 = std::chrono::high_resolution_clock::now();
-
     CUDA_CHECK(cudaMalloc(&d_data1, bytes1));
     CUDA_CHECK(cudaMalloc(&d_data2, bytes2));
     CUDA_CHECK(cudaMalloc(&d_matrix, matrixBytes));
+
+    const auto memCpyStart1 = std::chrono::high_resolution_clock::now();
+
     CUDA_CHECK(cudaMemcpy(d_data1, h_data1.data(), bytes1, cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMemcpy(d_data2, h_data2.data(), bytes2, cudaMemcpyHostToDevice));
 
