@@ -45,6 +45,7 @@ SWResult smithWatermanOpenMP(const std::string& seq1, const std::string& seq2, i
                 localMax = std::max(localMax, score);
             }
         }
+        
 #pragma omp critical
         {
             globalMax = std::max(globalMax, localMax);
