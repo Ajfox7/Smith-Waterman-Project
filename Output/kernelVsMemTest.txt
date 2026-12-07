@@ -1,0 +1,21 @@
+akka:~/cs4442/Smith-Waterman-Project/src% nvcc -o opt2 swOptimized2.cu
+akka:~/cs4442/Smith-Waterman-Project/src% ./opt2
+CUDA kernel execution time: 30.2657 ms
+Total Memory Copy Time: 35.5477 ms
+Total Time: 65.8134 ms
+Maximum alignment score: 7508
+Validation successful: GPU and CPU results match.
+akka:~/cs4442/Smith-Waterman-Project/src% nvcc -o opt1 swOptimized1.cu
+akka:~/cs4442/Smith-Waterman-Project/src% ./opt1
+CUDA kernel execution time: 29.7758 ms
+Total Memory Copy Time: 200.412 ms
+Total Time: 230.187 ms
+Maximum alignment score: 7508
+Validation successful: GPU and CPU results match.
+akka:~/cs4442/Smith-Waterman-Project/src% nvcc -o basic smithWaterman.cu 
+akka:~/cs4442/Smith-Waterman-Project/src% ./basic 
+CUDA Kernel execution time: 125.437 ms
+Total Memory Copy Time: 177.453 ms
+Total Time: 302.89 ms
+Maximum alignment score: 7508
+Validation successful: GPU and CPU results match.

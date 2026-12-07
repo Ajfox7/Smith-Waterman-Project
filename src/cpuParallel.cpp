@@ -3,7 +3,7 @@
 #include <iostream>
 #include <string>
 #include <vector>
-
+#include <fstream>
 #include <chrono>
 
 #include "cpuSerial.cpp"
@@ -45,22 +45,29 @@ SWResult smithWatermanOpenMP(const std::string& seq1, const std::string& seq2, i
                 localMax = std::max(localMax, score);
             }
         }
-
 #pragma omp critical
         {
             globalMax = std::max(globalMax, localMax);
         }
-    }
+    
 
-    return {std::move(H), rows, cols, globalMax};
+    return {std::move(H), rows, cols, 0};
 }
 
+std::string readFileToVector(const std::string& filename) {
+    std::ifstream file(filename);
+    if (!file) {
+        throw std::runtime_error("Could not open file: " + filename);
+    }
+
+    std::string content((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+    return content;
+}
 
 int main() {
-    std::string seq1 = "ACAACACACTATGTAACACACTATGTAACACACTATGTAACACACTATGTAACACACCACTATGTATATGTAACACACTATGTACAATAGCACACAGTATACACACTATGTACAGTATACACACTATGTGTACACACAGTATACACACTATGTACAGAGCACCAGTATAGCACAAGCAACAGTATAGCACAAGCACACAGTATAGCACACAGTATACACCTATGTAACACACTATGTAACACACTCACAAGCACACAGTATAGCACACAGTATACACACTATGTACAGTATACACACTATGTATGTAACCAGTATAGCACAAGCAACACTATGTAACACACTATGTAACACACTATGTA";
-    std::string seq2 = "AGCACACAGTATAGCACAAGCACACAGTATAGCACTATCACAAGCACACAGTATAGCACACAGTATACACACTATGTACAGTATACACACTATGTGTACACACAGTATACACACTATGTACATAGCACACAGTATACACACTATGTACAGTATACACACTATGTGTACACACAGTATACACACTATGTACAGAGCACCAGTATAGCACAAGCAACAGTATAGCACAAGCACACAGTATAGCACACAGTATACACAGAGCACCAGTATAGCACAAGCAACAGTATAGCACAAGCACACAGTATAGCACACAGTATACACACTATGTACAGTATACACACTATGTATATACACACTATGTA";
+    std::string seq1 = readFileToVector("input_files/1000a.txt");
+    std::string seq2 = readFileToVector("input_files/1000b.txt");
 
-    for(int i = 0; i < 20; i++){
     //timer start
     auto start = std::chrono::steady_clock::now();
     
@@ -82,6 +89,6 @@ int main() {
 
     std::cout << "serial Maximum score: " << result2.maxScore << " Valid: " << valid << '\n';
         std::cout << "time elapsed: " << time2 << '\n';
-    }
+
     return 0;
 }
