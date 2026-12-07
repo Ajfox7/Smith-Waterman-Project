@@ -134,8 +134,9 @@
     char *d_data2 = nullptr;
     int* d_matrix = nullptr;
 
-    size_t matrixBytes = ((length+1) * (length+1)) * sizeof(int);
-
+    //size_t matrixBytes = ((length+1) * (length+1)) * sizeof(int);
+    size_t matrixBytes = (size_t)(length + 1) * (length + 1) * sizeof(int);
+    
     auto memCpyStart1 = std::chrono::high_resolution_clock::now();
 
     CUDA_CHECK(cudaMalloc(&d_data1, bytes1));
