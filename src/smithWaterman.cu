@@ -173,7 +173,7 @@
         diagonal
     );
 */
-int threadsPerBlock = 256;
+int threadsPerBlock = 128;
 
 // Launch one kernel for each anti-diagonal
 for (int diagonal = 1; diagonal <= 2 * length - 1; diagonal++) {
