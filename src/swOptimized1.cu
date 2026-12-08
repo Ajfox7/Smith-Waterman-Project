@@ -46,24 +46,31 @@ __global__ void smithWatermanTileWave(
     int tileColumns
 ) {
     // Kernel to compute the Smith-Waterman scoring matrix using a tiled approach with wavefront parallelism
+
+    // Shared memory tile to hold the scores for the current tile
     __shared__ int tile[TILE_SIZE * TILE_SIZE];
     const int width = columns + 1;
 
+    // Calculate the tile row and column based on the current diagonal and block index
     const int tileRow = firstTileRow + blockIdx.x;
     const int tileColumn = tileDiagonal - tileRow;
     if (tileColumn < 0 || tileColumn >= tileColumns) {
         return;
     }
 
+    // Calculate the starting indices for the current tile in the scoring matrix
     const int rowStart = tileRow * TILE_SIZE + 1;
     const int columnStart = tileColumn * TILE_SIZE + 1;
     const int tileHeight = min(TILE_SIZE, rows - tileRow * TILE_SIZE);
     const int tileWidth = min(TILE_SIZE, columns - tileColumn * TILE_SIZE);
 
+    // Iterate over the diagonals of the current tile
     for (int diagonal = 0; diagonal < tileHeight + tileWidth - 1; ++diagonal) {
+        // Calculate the range of rows for the current diagonal
         const int firstRow = max(0, diagonal - (tileWidth - 1));
         const int lastRow = min(diagonal, tileHeight - 1);
 
+        // Each thread processes one cell in the current diagonal
         for (int offset = threadIdx.x;
              offset <= lastRow - firstRow;
              offset += blockDim.x) {
@@ -82,13 +89,11 @@ __global__ void smithWatermanTileWave(
                 ? d_matrix[(row - 1) * width + column - 1]
                 : tile[(localRow - 1) * TILE_SIZE + localColumn - 1];
 
-            const int substitution =
-                (d_data1[row - 1] == d_data2[column - 1]) ? 2 : -1;
-            const int score = max(
-                0,
-                max(diagonalValue + substitution,
-                    max(top - 1, left - 1)));
+            // Calculate the substitution score based on character match/mismatch
+            const int substitution = (d_data1[row - 1] == d_data2[column - 1]) ? 2 : -1;
+            const int score = max(0, max(diagonalValue + substitution, max(top - 1, left - 1)));
 
+            // Store the computed score in shared memory and global memory
             tile[localRow * TILE_SIZE + localColumn] = score;
             d_matrix[row * width + column] = score;
         }

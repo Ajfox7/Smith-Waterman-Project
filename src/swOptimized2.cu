@@ -142,6 +142,7 @@ int main() {
     char *d_data2 = nullptr;
     int *d_matrix = nullptr;
 
+    // Declare pinned host pointers
     char *h_data1_pinned = nullptr;
     char *h_data2_pinned = nullptr;
     int *h_matrix_pinned = nullptr;
