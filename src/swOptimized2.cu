@@ -188,7 +188,7 @@ int main() {
         const int lastTileRow = std::min(tileDiagonal, tileRows - 1);
         const int numDiagonalTiles = lastTileRow - firstTileRow + 1;
 
-        smithWatermanTileWave<<<numDiagonalTiles, TILE_SIZE>>>(
+        smithWatermanTileWave<<<numDiagonalTiles, 1024>>>(
             d_data1, d_data2, rows, columns, d_matrix, tileDiagonal, firstTileRow, tileColumns
         );
         CUDA_CHECK(cudaGetLastError());

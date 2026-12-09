@@ -45,7 +45,7 @@ __global__ void smithWatermanTileWave(
     int firstTileRow,
     int tileColumns
 ) {
-    // Kernel to compute the Smith-Waterman scoring matrix using a tiled approach with wavefront parallelism
+    // Kernel for Smith-Waterman scoring matrix using a tiled approach with wavefront parallelism
 
     // Shared memory tile to hold the scores for the current tile
     __shared__ int tile[TILE_SIZE * TILE_SIZE];
@@ -97,7 +97,7 @@ __global__ void smithWatermanTileWave(
             tile[localRow * TILE_SIZE + localColumn] = score;
             d_matrix[row * width + column] = score;
         }
-        __syncthreads();
+        __syncthreads(); // Synchronize threads before moving to the next diagonal
     }
 }
 
